@@ -193,6 +193,10 @@ function showToast(message) {
   }, 3200);
 }
 
+function focusCanvas() {
+  canvasElement.focus({ preventScroll: true });
+}
+
 function startLevel(number) {
   levelNumber = number;
   tutorialStep = number === 1 ? 1 : 2;
@@ -213,7 +217,7 @@ function startLevel(number) {
   pressedKeys.clear();
   updateHud();
   showScreen("running");
-  canvasElement.focus();
+  focusCanvas();
 }
 
 function startGame() {
@@ -334,7 +338,7 @@ playButton.addEventListener("click", () => {
     showScreen("ready");
   } else if (gameState === "paused") {
     showScreen("running");
-    canvasElement.focus();
+    focusCanvas();
   } else if (gameState === "complete" && getNextLevel(levelNumber)) {
     startLevel(getNextLevel(levelNumber));
   } else startGame();
@@ -348,7 +352,7 @@ pauseButton.addEventListener("click", () => {
   if (gameState === "running") showScreen("paused");
   else if (gameState === "paused") {
     showScreen("running");
-    canvasElement.focus();
+    focusCanvas();
   }
 });
 

@@ -263,6 +263,20 @@ kbd { padding: 2px 5px; border: 1px solid #d5e5ee; border-radius: 5px; backgroun
   .pause-button { min-width: 32px; min-height: 35px; }
 }
 
+@media (min-height: 520px) and (max-height: 1150px) {
+  body { padding: 10px 18px; }
+  .game-shell { width: min(100%, 760px, max(320px, (100vh - 165px) * .75)); }
+  .topbar { flex-wrap: wrap; gap: 8px; padding: 0 2px 8px; }
+  .brand { width: 100%; justify-content: center; }
+  .hud { width: 100%; justify-content: space-between; gap: 4px; }
+  .hud-card { min-width: 0; flex: 1; padding: 6px 3px; border-radius: 11px; }
+  .hud-label { font-size: 8px; letter-spacing: .6px; }
+  .hud-card strong { font-size: 14px; }
+  .lives-card strong { font-size: 11px; letter-spacing: 0; }
+  .pause-button { min-width: 36px; min-height: 36px; }
+  .footer { padding-top: 8px; font-size: 9px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
