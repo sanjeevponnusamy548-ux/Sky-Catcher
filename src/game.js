@@ -6,6 +6,7 @@ import { drawHazard } from "./hazards.js";
 import { createWorld, updateWorld } from "./physics.js";
 import { resolveCollisions } from "./collisions.js";
 
+const MAX_LIVES = 3;
 const canvasElement = document.querySelector("#game-canvas");
 const screen = document.querySelector("#screen");
 const playButton = document.querySelector("#play-button");
@@ -47,7 +48,7 @@ function updateHud() {
     timerElement.setAttribute("aria-label", `${minutes} minutes ${remainder} seconds remaining`);
     lastTimerDisplay = seconds;
   }
-  livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(3 - lives)}`.trim();
+  livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(MAX_LIVES - lives)}`.trim();
   livesElement.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
 }
 
@@ -74,8 +75,8 @@ function showScreen(state, reason = "") {
   } else {
     icon.textContent = "🌟";
     eyebrow.textContent = "WHAT A SKY-HIGH RUN";
-    heading.textContent = reason === "time" ? "Time's up!" : "Nice catch!";
-    copy.textContent = `You collected ${score} points. Ready for another flight?`;
+    heading.textContent = reason === "time" ? "Time's up!" : reason === "lives" ? "Out of lives!" : "Nice catch!";
+    copy.textContent = `${reason === "lives" ? "You ran out of lives. " : ""}You collected ${score} points. Ready for another flight?`;
     playButton.innerHTML = 'Play again <span aria-hidden="true">→</span>';
     hint.textContent = "Press Enter to play again";
   }
@@ -86,7 +87,7 @@ function startGame() {
   effects.length = 0;
   scorePopups.length = 0;
   score = 0;
-  lives = 3;
+  lives = MAX_LIVES;
   timeRemaining = 90;
   lastTimerDisplay = -1;
   player.x = GAME_WIDTH / 2;
@@ -154,7 +155,7 @@ function frame(time) {
       if (result.damage > 0) {
         lives = Math.max(0, lives - result.damage);
         updateHud();
-        if (lives === 0) showScreen("over");
+        if (lives === 0) showScreen("over", "lives");
       }
       updateCatchEffects(effects, deltaTime);
       for (let index = scorePopups.length - 1; index >= 0; index -= 1) {
