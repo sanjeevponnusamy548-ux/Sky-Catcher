@@ -28,8 +28,11 @@ const copy = screen.querySelector(".intro-copy");
 const hint = screen.querySelector(".hint");
 const eyebrow = screen.querySelector(".eyebrow");
 const icon = screen.querySelector(".intro-icon");
+const menuActions = screen.querySelector("#menu-actions");
+const instructionsButton = screen.querySelector("#instructions-button");
+const menuSoundButton = screen.querySelector("#menu-sound-button");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !levelNumberElement || !targetScoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement || !soundButton || !pauseButton) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !levelNumberElement || !targetScoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement || !soundButton || !pauseButton || !menuActions || !instructionsButton || !menuSoundButton) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -101,6 +104,7 @@ function updateHud() {
 function showScreen(state, reason = "") {
   gameState = state;
   const canPause = state === "running" || state === "paused";
+  menuActions.hidden = state !== "ready";
   pauseButton.disabled = !canPause;
   pauseButton.textContent = state === "paused" ? "▶" : "Ⅱ";
   pauseButton.setAttribute("aria-label", state === "paused" ? "Resume game" : "Pause game");
@@ -118,6 +122,13 @@ function showScreen(state, reason = "") {
     copy.innerHTML = "Catch the goodies. Dodge the baddies.<br>How high can you fly?";
     playButton.innerHTML = 'Let’s play <span aria-hidden="true">→</span>';
     hint.innerHTML = 'Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>';
+  } else if (state === "instructions") {
+    icon.textContent = "📖";
+    eyebrow.textContent = "YOUR SKY-CATCHING GUIDE";
+    heading.textContent = "How to play";
+    copy.textContent = "Catch stars, coins, apples and gifts in your basket. Avoid bombs and meteors. Level 1 teaches you the basics; Level 2 asks for stars and gifts while the wind shifts.";
+    playButton.innerHTML = 'Back to menu <span aria-hidden="true">←</span>';
+    hint.textContent = "← / A and → / D to steer · Space to pause";
   } else if (state === "paused") {
     icon.textContent = "⏸️";
     eyebrow.textContent = "TAKE YOUR TIME";
@@ -289,12 +300,18 @@ function frame(time) {
 }
 
 playButton.addEventListener("click", () => {
-  if (gameState === "paused" || gameState === "lesson") {
+  if (gameState === "instructions") {
+    showScreen("ready");
+  } else if (gameState === "paused" || gameState === "lesson") {
     showScreen("running");
     canvasElement.focus();
   } else if (gameState === "complete" && levelNumber === 1) {
     startLevel(2);
   } else startGame();
+});
+
+instructionsButton.addEventListener("click", () => {
+  if (gameState === "ready") showScreen("instructions");
 });
 
 pauseButton.addEventListener("click", () => {
@@ -305,22 +322,30 @@ pauseButton.addEventListener("click", () => {
   }
 });
 
-soundButton.addEventListener("click", async () => {
+async function toggleSound() {
   if (!audio.available) {
     soundButton.textContent = "Sound unavailable";
+    menuSoundButton.textContent = "Sound unavailable";
     return;
   }
   try {
     const muted = await audio.toggleMute();
-    soundButton.textContent = `Sound: ${muted ? "off" : "on"}`;
-    soundButton.setAttribute("aria-pressed", String(!muted));
+    for (const button of [soundButton, menuSoundButton]) {
+      button.textContent = `Sound: ${muted ? "off" : "on"}`;
+      button.setAttribute("aria-pressed", String(!muted));
+    }
     if (!muted) void unlockAudio();
   } catch (error) {
     soundButton.textContent = "Sound unavailable";
+    menuSoundButton.textContent = "Sound unavailable";
     soundButton.setAttribute("aria-pressed", "false");
+    menuSoundButton.setAttribute("aria-pressed", "false");
     console.error("Sky Catcher could not change audio settings.", error);
   }
-});
+}
+
+soundButton.addEventListener("click", toggleSound);
+menuSoundButton.addEventListener("click", toggleSound);
 
 window.addEventListener("keydown", (event) => {
   const isPauseKey = event.code === "Space";
