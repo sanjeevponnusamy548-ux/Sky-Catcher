@@ -2,6 +2,7 @@ import { GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
 import { COLLECTIBLE_TYPES, createCollectible } from "./collectibles.js";
 import { HAZARD_TYPES, createHazard } from "./hazards.js";
 import { getObstacleX, LEVELS } from "./levels.js";
+import { createPowerup } from "./powerups.js";
 
 export function createWorld() {
   return { items: [], elapsed: 0, spawnTimer: 0.55 };
@@ -12,7 +13,11 @@ function spawnItem(world, settings, difficulty) {
   const x = 28 + Math.random() * (GAME_WIDTH - 56);
   const speed = config.baseSpeed + difficulty * config.speedIncrease + Math.random() * config.speedVariation;
 
-  if (allowHazards && Math.random() < config.hazardChance) {
+  if (Math.random() < config.powerupChance) {
+    const powerups = ["shield", "bonus", "slow"];
+    const type = powerups[Math.floor(Math.random() * powerups.length)];
+    world.items.push(createPowerup(x, -24, type, speed));
+  } else if (allowHazards && Math.random() < config.hazardChance) {
     const type = HAZARD_TYPES[Math.floor(Math.random() * HAZARD_TYPES.length)];
     const hazard = createHazard(x, -24, type, speed);
     if (config.dynamicHazards) {

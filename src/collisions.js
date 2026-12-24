@@ -11,21 +11,25 @@ function overlapsBasket(item, bounds) {
   return dx * dx + dy * dy <= item.radius * item.radius;
 }
 
-export function resolveCollisions(world, player, effects) {
+export function resolveCollisions(world, player, effects, { shieldActive = false, bonusActive = false } = {}) {
   const bounds = getBasketBounds(player);
   let score = 0;
   let damage = 0;
   const catches = [];
+  const powerups = [];
 
   for (let index = world.items.length - 1; index >= 0; index -= 1) {
     const item = world.items[index];
     if (!overlapsBasket(item, bounds)) continue;
 
     if (item.kind === "hazard") {
-      damage += 1;
-      createCatchEffect(effects, item.x, item.y, "#ff786e");
+      if (!shieldActive) damage += 1;
+      createCatchEffect(effects, item.x, item.y, shieldActive ? "#74d6ff" : "#ff786e");
+    } else if (item.kind === "powerup") {
+      powerups.push(item.type);
+      createCatchEffect(effects, item.x, item.y, "#fff09a");
     } else {
-      const points = POINTS[item.type];
+      const points = POINTS[item.type] * (bonusActive ? 2 : 1);
       score += points;
       catches.push({ x: item.x, y: item.y, points, type: item.type });
       createCatchEffect(effects, item.x, item.y, collectibleColor(item.type));
@@ -33,5 +37,5 @@ export function resolveCollisions(world, player, effects) {
     world.items.splice(index, 1);
   }
 
-  return { score, damage, catches };
+  return { score, damage, catches, powerups };
 }

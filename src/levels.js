@@ -11,6 +11,7 @@ export const LEVELS = {
     spawnInterval: 1.35,
     spawnIntervalReduction: 0.35,
     hazardChance: 0.18,
+    powerupChance: 0.045,
     obstacles: [
       { x: 104, y: 430, scale: 0.75 },
       { x: 376, y: 367, scale: 0.62 }
@@ -26,6 +27,7 @@ export const LEVELS = {
     spawnInterval: 0.62,
     spawnIntervalReduction: 0.18,
     hazardChance: 0.38,
+    powerupChance: 0.065,
     targets: { star: 60, gift: 75 },
     dynamicHazards: true,
     dynamicCollectibles: true,

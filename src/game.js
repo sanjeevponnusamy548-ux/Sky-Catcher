@@ -6,6 +6,7 @@ import { drawHazard } from "./hazards.js";
 import { createWorld, updateWorld } from "./physics.js";
 import { resolveCollisions } from "./collisions.js";
 import { drawLevelObstacles, LEVELS } from "./levels.js";
+import { activatePowerup, createPowerUpState, drawPowerup, drawShield, updatePowerups } from "./powerups.js";
 
 const MAX_LIVES = 3;
 const canvasElement = document.querySelector("#game-canvas");
@@ -16,13 +17,14 @@ const timerElement = document.querySelector("#timer");
 const livesElement = document.querySelector("#lives");
 const levelStatusElement = document.querySelector("#level-status");
 const targetStatusElement = document.querySelector("#target-status");
+const powerStatusElement = document.querySelector("#power-status");
 const heading = screen.querySelector("h1");
 const copy = screen.querySelector(".intro-copy");
 const hint = screen.querySelector(".hint");
 const eyebrow = screen.querySelector(".eyebrow");
 const icon = screen.querySelector(".intro-icon");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -40,6 +42,7 @@ let lastTimerDisplay = -1;
 let levelNumber = 1;
 let tutorialStep = 1;
 let targetScores = {};
+const powerUps = createPowerUpState();
 let previousFrame = 0;
 const pressedKeys = new Set();
 
@@ -66,6 +69,11 @@ function updateHud() {
       .map(([type, points]) => `${type === "star" ? "Stars ✦" : "Gifts 🎁"} ${targetScores[type] || 0}/${points} pts`)
       .join("  ·  ")}`;
   }
+  const activePowerups = Object.entries(powerUps)
+    .filter(([, remaining]) => remaining > 0)
+    .map(([type, remaining]) => `${type === "shield" ? "Shield" : type === "bonus" ? "Double points" : "Slow fall"} ${Math.ceil(remaining)}s`);
+  powerStatusElement.hidden = activePowerups.length === 0;
+  powerStatusElement.textContent = activePowerups.join("  ·  ");
 }
 
 function showScreen(state, reason = "") {
@@ -118,6 +126,7 @@ function startLevel(number) {
   levelNumber = number;
   tutorialStep = number === 1 ? 1 : 2;
   targetScores = {};
+  Object.assign(powerUps, createPowerUpState());
   world = createWorld();
   timeRemaining = LEVELS[number].duration;
   lastTimerDisplay = -1;
@@ -154,10 +163,12 @@ function draw(time) {
   drawLevelObstacles(context, levelNumber, world.elapsed);
   for (const item of world.items) {
     if (item.kind === "hazard") drawHazard(context, item, time);
-    else drawCollectible(context, item);
+    else if (item.kind === "powerup") drawPowerup(context, item, time);
+    else drawCollectible(context, item, time);
   }
   player.draw(context, time);
   drawBasket(context, player);
+  if (powerUps.shield > 0) drawShield(context, player, time);
   drawCatchEffects(context, effects);
   for (const popup of scorePopups) {
     context.globalAlpha = Math.min(1, popup.life / 0.25);
@@ -186,8 +197,15 @@ function frame(time) {
         ? Math.sin(world.elapsed * 1.4) * LEVELS[levelNumber].crosswind
         : 0;
       player.update(deltaTime, crosswind);
-      updateWorld(world, deltaTime, { levelNumber, allowHazards: tutorialStep > 1 });
-      const result = resolveCollisions(world, player, effects);
+      updatePowerups(powerUps, deltaTime);
+      const fallScale = powerUps.slow > 0 ? 0.45 : 1;
+      updateWorld(world, deltaTime * fallScale, { levelNumber, allowHazards: tutorialStep > 1 });
+      const result = resolveCollisions(world, player, effects, {
+        shieldActive: powerUps.shield > 0,
+        bonusActive: powerUps.bonus > 0
+      });
+      for (const type of result.powerups) activatePowerup(type, powerUps);
+      if (result.powerups.length > 0) updateHud();
       for (const caught of result.catches) {
         scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
         targetScores[caught.type] = (targetScores[caught.type] || 0) + caught.points;
