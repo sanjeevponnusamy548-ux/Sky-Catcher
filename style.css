@@ -265,7 +265,7 @@ kbd { padding: 2px 5px; border: 1px solid #d5e5ee; border-radius: 5px; backgroun
 
 @media (min-height: 520px) and (max-height: 1150px) {
   body { padding: 10px 18px; }
-  .game-shell { width: min(100%, 760px, max(320px, (100vh - 165px) * .75)); }
+  .game-shell { width: min(100%, 760px, max(320px, (100vh - 180px) * .75)); }
   .topbar { flex-wrap: wrap; gap: 8px; padding: 0 2px 8px; }
   .brand { width: 100%; justify-content: center; }
   .hud { width: 100%; justify-content: space-between; gap: 4px; }
