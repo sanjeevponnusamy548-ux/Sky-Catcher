@@ -67,6 +67,7 @@ body {
 .hud-card strong { color: var(--ink); font: 900 17px/1.1 "Nunito", sans-serif; }
 .lives-card { min-width: 98px; }
 .lives-card strong { color: #ff7180; font-size: 14px; letter-spacing: 1px; }
+.timer-card strong { color: #3281cc; font-variant-numeric: tabular-nums; }
 
 .game-frame {
   position: relative;
@@ -155,10 +156,19 @@ kbd { padding: 2px 5px; border: 1px solid #d5e5ee; border-radius: 5px; backgroun
   .hud { gap: 6px; }
   .hud-card { min-width: 70px; padding: 6px 8px; border-radius: 11px; }
   .lives-card { min-width: 82px; }
+  .timer-card { min-width: 68px; }
   .game-frame { border-width: 4px; border-radius: 20px; }
   .intro-card { padding: 20px 19px 17px; }
   .intro-icon { width: 50px; height: 50px; border-radius: 16px; font-size: 27px; }
   .footer { font-size: 9px; }
+}
+
+@media (max-width: 360px) {
+  .topbar { flex-wrap: wrap; }
+  .hud { width: 100%; justify-content: flex-end; }
+  .hud-card { min-width: 64px; }
+  .lives-card { min-width: 76px; }
+  .timer-card { min-width: 68px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

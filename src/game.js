@@ -10,6 +10,7 @@ const canvasElement = document.querySelector("#game-canvas");
 const screen = document.querySelector("#screen");
 const playButton = document.querySelector("#play-button");
 const scoreElement = document.querySelector("#score");
+const timerElement = document.querySelector("#timer");
 const livesElement = document.querySelector("#lives");
 const heading = screen.querySelector("h1");
 const copy = screen.querySelector(".intro-copy");
@@ -17,7 +18,7 @@ const hint = screen.querySelector(".hint");
 const eyebrow = screen.querySelector(".eyebrow");
 const icon = screen.querySelector(".intro-icon");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !livesElement) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -30,17 +31,27 @@ let world = createWorld();
 let gameState = "ready";
 let score = 0;
 let lives = 3;
+let timeRemaining = 90;
+let lastTimerDisplay = -1;
 let previousFrame = 0;
 const pressedKeys = new Set();
 
 function updateHud() {
   scoreElement.textContent = String(score).padStart(4, "0");
   scoreElement.setAttribute("aria-label", `${score} points`);
+  const seconds = Math.ceil(timeRemaining);
+  if (seconds !== lastTimerDisplay) {
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    timerElement.textContent = `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+    timerElement.setAttribute("aria-label", `${minutes} minutes ${remainder} seconds remaining`);
+    lastTimerDisplay = seconds;
+  }
   livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(3 - lives)}`.trim();
   livesElement.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
 }
 
-function showScreen(state) {
+function showScreen(state, reason = "") {
   gameState = state;
   const isPlaying = state === "running";
   screen.classList.toggle("is-hidden", isPlaying);
@@ -63,7 +74,7 @@ function showScreen(state) {
   } else {
     icon.textContent = "🌟";
     eyebrow.textContent = "WHAT A SKY-HIGH RUN";
-    heading.textContent = "Nice catch!";
+    heading.textContent = reason === "time" ? "Time's up!" : "Nice catch!";
     copy.textContent = `You collected ${score} points. Ready for another flight?`;
     playButton.innerHTML = 'Play again <span aria-hidden="true">→</span>';
     hint.textContent = "Press Enter to play again";
@@ -76,6 +87,8 @@ function startGame() {
   scorePopups.length = 0;
   score = 0;
   lives = 3;
+  timeRemaining = 90;
+  lastTimerDisplay = -1;
   player.x = GAME_WIDTH / 2;
   player.targetX = GAME_WIDTH / 2;
   player.direction = 0;
@@ -123,27 +136,33 @@ function frame(time) {
   previousFrame = time;
 
   if (gameState === "running") {
-    player.update(deltaTime);
-    updateWorld(world, deltaTime);
-    const result = resolveCollisions(world, player, effects);
-    for (const caught of result.catches) {
-      scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
-    }
-    if (result.score > 0) {
-      score += result.score;
-      updateHud();
-    }
-    if (result.damage > 0) {
-      lives = Math.max(0, lives - result.damage);
-      updateHud();
-      if (lives === 0) showScreen("over");
-    }
-    updateCatchEffects(effects, deltaTime);
-    for (let index = scorePopups.length - 1; index >= 0; index -= 1) {
-      const popup = scorePopups[index];
-      popup.life -= deltaTime;
-      popup.y -= 28 * deltaTime;
-      if (popup.life <= 0) scorePopups.splice(index, 1);
+    timeRemaining = Math.max(0, timeRemaining - deltaTime);
+    updateHud();
+    if (timeRemaining === 0) {
+      showScreen("over", "time");
+    } else {
+      player.update(deltaTime);
+      updateWorld(world, deltaTime);
+      const result = resolveCollisions(world, player, effects);
+      for (const caught of result.catches) {
+        scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
+      }
+      if (result.score > 0) {
+        score += result.score;
+        updateHud();
+      }
+      if (result.damage > 0) {
+        lives = Math.max(0, lives - result.damage);
+        updateHud();
+        if (lives === 0) showScreen("over");
+      }
+      updateCatchEffects(effects, deltaTime);
+      for (let index = scorePopups.length - 1; index >= 0; index -= 1) {
+        const popup = scorePopups[index];
+        popup.life -= deltaTime;
+        popup.y -= 28 * deltaTime;
+        if (popup.life <= 0) scorePopups.splice(index, 1);
+      }
     }
   }
 
