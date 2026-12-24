@@ -145,20 +145,22 @@ function showScreen(state, reason = "") {
     hint.textContent = "Your score carries on";
   } else if (state === "complete") {
     icon.textContent = "🏆";
-    eyebrow.textContent = `LEVEL ${levelNumber} COMPLETE`;
-    heading.textContent = "Amazing catch!";
-    copy.textContent = `You collected ${score} points with ${Math.ceil(timeRemaining)} seconds left.`;
+    eyebrow.textContent = levelNumber === 2 ? "FINAL VICTORY" : "LEVEL 1 COMPLETE";
+    heading.textContent = levelNumber === 2 ? "Sky Catcher champ!" : "Amazing catch!";
+    copy.textContent = levelNumber === 2
+      ? `Both targets cleared! Your final score is ${score} points.`
+      : `You collected ${score} points with ${Math.ceil(timeRemaining)} seconds left.`;
     playButton.innerHTML = levelNumber === 1
       ? 'Next Level <span aria-hidden="true">→</span>'
-      : 'Play again <span aria-hidden="true">→</span>';
-    hint.textContent = `Level ${levelNumber} complete`;
+      : 'Restart game <span aria-hidden="true">→</span>';
+    hint.textContent = levelNumber === 1 ? "Your next challenge is ready" : "Press Enter to restart";
   } else {
     icon.textContent = "🌟";
-    eyebrow.textContent = "WHAT A SKY-HIGH RUN";
+    eyebrow.textContent = "GAME OVER";
     heading.textContent = reason === "time" ? "Time's up!" : reason === "lives" ? "Out of lives!" : "Nice catch!";
-    copy.textContent = `${reason === "lives" ? "You ran out of lives. " : ""}You collected ${score} points. Ready for another flight?`;
-    playButton.innerHTML = 'Play again <span aria-hidden="true">→</span>';
-    hint.textContent = "Press Enter to play again";
+    copy.textContent = `${reason === "lives" ? "You ran out of lives. " : reason === "time" ? "The clock ran out. " : ""}Final score: ${score} points.`;
+    playButton.innerHTML = 'Restart game <span aria-hidden="true">→</span>';
+    hint.textContent = "Press Enter to restart";
   }
 }
 
@@ -352,6 +354,9 @@ window.addEventListener("keydown", (event) => {
   if (["ArrowLeft", "ArrowRight", "Enter"].includes(event.key) || isPauseKey) event.preventDefault();
   if (event.repeat && (isPauseKey || event.key === "Escape" || event.key === "Enter")) return;
   if (gameState === "ready" && event.key === "Enter") startGame();
+  else if (gameState === "instructions" && event.key === "Enter") showScreen("ready");
+  else if (gameState === "complete" && event.key === "Enter" && levelNumber === 1) startLevel(2);
+  else if (gameState === "complete" && event.key === "Enter") startGame();
   else if (gameState === "over" && event.key === "Enter") startGame();
   else if ((isPauseKey || event.key === "Escape") && gameState === "running") showScreen("paused");
   else if (isPauseKey && gameState === "paused") showScreen("running");
