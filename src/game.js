@@ -54,7 +54,9 @@ function updateHud() {
   }
   livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(MAX_LIVES - lives)}`.trim();
   livesElement.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
-  levelStatusElement.textContent = `Level ${levelNumber} · Step ${tutorialStep}: ${tutorialStep === 1 ? "Catch treasures" : "Dodge hazards"}`;
+  levelStatusElement.textContent = levelNumber === 1
+    ? `Level 1 · Step ${tutorialStep}: ${tutorialStep === 1 ? "Catch treasures" : "Dodge hazards"}`
+    : `Level 2 · ${LEVELS[2].name}`;
 }
 
 function showScreen(state, reason = "") {
@@ -86,11 +88,13 @@ function showScreen(state, reason = "") {
     hint.textContent = "Your score carries on";
   } else if (state === "complete") {
     icon.textContent = "🏆";
-    eyebrow.textContent = "LEVEL 1 COMPLETE";
+    eyebrow.textContent = `LEVEL ${levelNumber} COMPLETE`;
     heading.textContent = "Amazing catch!";
-    copy.textContent = `You reached ${LEVELS[1].targetScore} points with ${Math.ceil(timeRemaining)} seconds left.`;
-    playButton.innerHTML = 'Play again <span aria-hidden="true">→</span>';
-    hint.textContent = `Final score: ${score}`;
+    copy.textContent = `You collected ${score} points with ${Math.ceil(timeRemaining)} seconds left.`;
+    playButton.innerHTML = levelNumber === 1
+      ? 'Next Level <span aria-hidden="true">→</span>'
+      : 'Play again <span aria-hidden="true">→</span>';
+    hint.textContent = `Level ${levelNumber} complete`;
   } else {
     icon.textContent = "🌟";
     eyebrow.textContent = "WHAT A SKY-HIGH RUN";
@@ -101,16 +105,14 @@ function showScreen(state, reason = "") {
   }
 }
 
-function startGame() {
+function startLevel(number) {
+  levelNumber = number;
+  tutorialStep = number === 1 ? 1 : 2;
   world = createWorld();
+  timeRemaining = LEVELS[number].duration;
+  lastTimerDisplay = -1;
   effects.length = 0;
   scorePopups.length = 0;
-  score = 0;
-  lives = MAX_LIVES;
-  timeRemaining = 90;
-  lastTimerDisplay = -1;
-  levelNumber = 1;
-  tutorialStep = 1;
   player.x = GAME_WIDTH / 2;
   player.targetX = GAME_WIDTH / 2;
   player.direction = 0;
@@ -118,6 +120,12 @@ function startGame() {
   updateHud();
   showScreen("running");
   canvasElement.focus();
+}
+
+function startGame() {
+  score = 0;
+  lives = MAX_LIVES;
+  startLevel(1);
 }
 
 function setPlayerDirection() {
@@ -184,7 +192,7 @@ function frame(time) {
         updateHud();
         if (lives === 0) showScreen("over", "lives");
       }
-      if (gameState === "running" && timeRemaining > 0 && score >= LEVELS[1].targetScore) {
+      if (gameState === "running" && timeRemaining > 0 && score >= LEVELS[levelNumber].targetScore) {
         showScreen("complete");
       }
       updateCatchEffects(effects, deltaTime);
@@ -205,6 +213,8 @@ playButton.addEventListener("click", () => {
   if (gameState === "paused" || gameState === "lesson") {
     showScreen("running");
     canvasElement.focus();
+  } else if (gameState === "complete" && levelNumber === 1) {
+    startLevel(2);
   } else startGame();
 });
 

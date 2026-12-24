@@ -15,6 +15,19 @@ export const LEVELS = {
       { x: 104, y: 430, scale: 0.75 },
       { x: 376, y: 367, scale: 0.62 }
     ]
+  },
+  2: {
+    name: "Windy Heights",
+    targetScore: 240,
+    duration: 90,
+    baseSpeed: 118,
+    speedIncrease: 42,
+    speedVariation: 28,
+    fallAcceleration: 10,
+    spawnInterval: 0.78,
+    spawnIntervalReduction: 0.24,
+    hazardChance: 0.32,
+    obstacles: []
   }
 };
 
