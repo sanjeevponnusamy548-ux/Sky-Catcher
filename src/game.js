@@ -84,6 +84,13 @@ function showScreen(state, reason = "") {
     copy.textContent = "Great catching! Bombs and meteors are joining the sky. Keep the treasures coming and steer clear of danger.";
     playButton.innerHTML = 'Continue level <span aria-hidden="true">→</span>';
     hint.textContent = "Your score carries on";
+  } else if (state === "complete") {
+    icon.textContent = "🏆";
+    eyebrow.textContent = "LEVEL 1 COMPLETE";
+    heading.textContent = "Amazing catch!";
+    copy.textContent = `You reached ${LEVELS[1].targetScore} points with ${Math.ceil(timeRemaining)} seconds left.`;
+    playButton.innerHTML = 'Play again <span aria-hidden="true">→</span>';
+    hint.textContent = `Final score: ${score}`;
   } else {
     icon.textContent = "🌟";
     eyebrow.textContent = "WHAT A SKY-HIGH RUN";
@@ -176,6 +183,9 @@ function frame(time) {
         lives = Math.max(0, lives - result.damage);
         updateHud();
         if (lives === 0) showScreen("over", "lives");
+      }
+      if (gameState === "running" && timeRemaining > 0 && score >= LEVELS[1].targetScore) {
+        showScreen("complete");
       }
       updateCatchEffects(effects, deltaTime);
       for (let index = scorePopups.length - 1; index >= 0; index -= 1) {
