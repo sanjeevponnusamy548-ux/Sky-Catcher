@@ -39,7 +39,7 @@ let timeRemaining = 90;
 let lastTimerDisplay = -1;
 let levelNumber = 1;
 let tutorialStep = 1;
-let targetCounts = {};
+let targetScores = {};
 let previousFrame = 0;
 const pressedKeys = new Set();
 
@@ -63,7 +63,7 @@ function updateHud() {
   targetStatusElement.hidden = !targets;
   if (targets) {
     targetStatusElement.textContent = `Targets: ${Object.entries(targets)
-      .map(([type, count]) => `${type === "star" ? "Stars ✦" : "Gifts 🎁"} ${targetCounts[type] || 0}/${count}`)
+      .map(([type, points]) => `${type === "star" ? "Stars ✦" : "Gifts 🎁"} ${targetScores[type] || 0}/${points} pts`)
       .join("  ·  ")}`;
   }
 }
@@ -117,7 +117,7 @@ function showScreen(state, reason = "") {
 function startLevel(number) {
   levelNumber = number;
   tutorialStep = number === 1 ? 1 : 2;
-  targetCounts = {};
+  targetScores = {};
   world = createWorld();
   timeRemaining = LEVELS[number].duration;
   lastTimerDisplay = -1;
@@ -190,7 +190,7 @@ function frame(time) {
       const result = resolveCollisions(world, player, effects);
       for (const caught of result.catches) {
         scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
-        targetCounts[caught.type] = (targetCounts[caught.type] || 0) + 1;
+        targetScores[caught.type] = (targetScores[caught.type] || 0) + caught.points;
       }
       if (result.score > 0) {
         score += result.score;
@@ -208,7 +208,7 @@ function frame(time) {
       }
       const targetRequirements = LEVELS[levelNumber].targets;
       const targetsComplete = targetRequirements
-        ? Object.entries(targetRequirements).every(([type, target]) => (targetCounts[type] || 0) >= target)
+        ? Object.entries(targetRequirements).every(([type, target]) => (targetScores[type] || 0) >= target)
         : score >= LEVELS[levelNumber].targetScore;
       if (gameState === "running" && timeRemaining > 0 && targetsComplete) {
         showScreen("complete");

@@ -26,7 +26,7 @@ export const LEVELS = {
     spawnInterval: 0.62,
     spawnIntervalReduction: 0.18,
     hazardChance: 0.38,
-    targets: { star: 3, gift: 3 },
+    targets: { star: 60, gift: 75 },
     dynamicHazards: true,
     dynamicCollectibles: true,
     crosswind: 24,
