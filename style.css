@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap");
-
 :root {
   color-scheme: light;
   font-family: "DM Sans", "Trebuchet MS", sans-serif;
@@ -81,7 +79,8 @@ body {
   isolation: isolate;
 }
 
-#game-canvas { display: block; width: 100%; aspect-ratio: 3 / 4; }
+#game-canvas { display: block; width: 100%; aspect-ratio: 3 / 4; touch-action: none; }
+#game-canvas:focus-visible { outline: 3px solid #ffc95e; outline-offset: -7px; }
 
 .screen {
   position: absolute;
@@ -102,6 +101,8 @@ body {
   text-align: center;
   backdrop-filter: blur(10px);
 }
+
+.screen.is-hidden { display: none; }
 
 .intro-icon {
   width: 58px;

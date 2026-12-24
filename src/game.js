@@ -1,0 +1,177 @@
+import { createCanvas, GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
+import { createPlayer } from "./player.js";
+import { drawBasket, drawCatchEffects, updateCatchEffects } from "./basket.js";
+import { drawCollectible } from "./collectibles.js";
+import { drawHazard } from "./hazards.js";
+import { createWorld, updateWorld } from "./physics.js";
+import { resolveCollisions } from "./collisions.js";
+
+const canvasElement = document.querySelector("#game-canvas");
+const screen = document.querySelector("#screen");
+const playButton = document.querySelector("#play-button");
+const scoreElement = document.querySelector("#score");
+const livesElement = document.querySelector("#lives");
+const heading = screen.querySelector("h1");
+const copy = screen.querySelector(".intro-copy");
+const hint = screen.querySelector(".hint");
+const eyebrow = screen.querySelector(".eyebrow");
+const icon = screen.querySelector(".intro-icon");
+
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !livesElement) {
+  throw new Error("Sky Catcher could not find its required game elements.");
+}
+
+const renderer = createCanvas(canvasElement);
+const context = renderer.context;
+const player = createPlayer();
+const effects = [];
+let world = createWorld();
+let gameState = "ready";
+let score = 0;
+let lives = 3;
+let previousFrame = 0;
+const pressedKeys = new Set();
+
+function updateHud() {
+  scoreElement.textContent = String(score).padStart(4, "0");
+  livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(3 - lives)}`.trim();
+  livesElement.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
+}
+
+function showScreen(state) {
+  gameState = state;
+  const isPlaying = state === "running";
+  screen.classList.toggle("is-hidden", isPlaying);
+  if (isPlaying) return;
+
+  if (state === "ready") {
+    icon.textContent = "🧺";
+    eyebrow.textContent = "A LITTLE SKY-HIGH FUN";
+    heading.innerHTML = 'Sky <span>Catcher</span>';
+    copy.innerHTML = "Catch the goodies. Dodge the baddies.<br>How high can you fly?";
+    playButton.innerHTML = 'Let’s play <span aria-hidden="true">→</span>';
+    hint.innerHTML = 'Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>';
+  } else if (state === "paused") {
+    icon.textContent = "⏸️";
+    eyebrow.textContent = "TAKE YOUR TIME";
+    heading.textContent = "Paused";
+    copy.textContent = "Your treasures are waiting right where you left them.";
+    playButton.innerHTML = 'Keep playing <span aria-hidden="true">→</span>';
+    hint.textContent = "Press Space to resume";
+  } else {
+    icon.textContent = "🌟";
+    eyebrow.textContent = "WHAT A SKY-HIGH RUN";
+    heading.textContent = "Nice catch!";
+    copy.textContent = `You collected ${score} points. Ready for another flight?`;
+    playButton.innerHTML = 'Play again <span aria-hidden="true">→</span>';
+    hint.textContent = "Press Enter to play again";
+  }
+}
+
+function startGame() {
+  world = createWorld();
+  effects.length = 0;
+  score = 0;
+  lives = 3;
+  player.x = GAME_WIDTH / 2;
+  player.targetX = GAME_WIDTH / 2;
+  player.direction = 0;
+  pressedKeys.clear();
+  updateHud();
+  showScreen("running");
+  canvasElement.focus();
+}
+
+function setPlayerDirection() {
+  const left = pressedKeys.has("ArrowLeft") || pressedKeys.has("a") || pressedKeys.has("A");
+  const right = pressedKeys.has("ArrowRight") || pressedKeys.has("d") || pressedKeys.has("D");
+  player.direction = Number(right) - Number(left);
+}
+
+function pointerPosition(event) {
+  const bounds = canvasElement.getBoundingClientRect();
+  player.targetX = ((event.clientX - bounds.left) / bounds.width) * GAME_WIDTH;
+}
+
+function draw(time) {
+  renderer.drawBackground(time);
+  for (const item of world.items) {
+    if (item.kind === "hazard") drawHazard(context, item, time);
+    else drawCollectible(context, item);
+  }
+  player.draw(context, time);
+  drawBasket(context, player);
+  drawCatchEffects(context, effects);
+}
+
+function frame(time) {
+  const deltaTime = previousFrame === 0 ? 0 : Math.min((time - previousFrame) / 1000, 0.04);
+  previousFrame = time;
+
+  if (gameState === "running") {
+    player.update(deltaTime);
+    updateWorld(world, deltaTime);
+    const result = resolveCollisions(world, player, effects);
+    if (result.score > 0) {
+      score += result.score;
+      updateHud();
+    }
+    if (result.damage > 0) {
+      lives = Math.max(0, lives - result.damage);
+      updateHud();
+      if (lives === 0) showScreen("over");
+    }
+    updateCatchEffects(effects, deltaTime);
+  }
+
+  draw(time);
+  requestAnimationFrame(frame);
+}
+
+playButton.addEventListener("click", () => {
+  if (gameState === "paused") {
+    showScreen("running");
+    canvasElement.focus();
+  } else startGame();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (["ArrowLeft", "ArrowRight", " ", "Enter"].includes(event.key)) event.preventDefault();
+  if (gameState === "ready" && event.key === "Enter") startGame();
+  else if (gameState === "over" && event.key === "Enter") startGame();
+  else if ((event.key === " " || event.key === "Escape") && gameState === "running") showScreen("paused");
+  else if (event.key === " " && gameState === "paused") showScreen("running");
+
+  pressedKeys.add(event.key);
+  setPlayerDirection();
+});
+
+window.addEventListener("keyup", (event) => {
+  pressedKeys.delete(event.key);
+  setPlayerDirection();
+});
+
+window.addEventListener("blur", () => {
+  pressedKeys.clear();
+  setPlayerDirection();
+  if (gameState === "running") showScreen("paused");
+});
+
+canvasElement.addEventListener("pointerdown", (event) => {
+  if (gameState !== "running") return;
+  pointerPosition(event);
+  canvasElement.setPointerCapture(event.pointerId);
+});
+
+canvasElement.addEventListener("pointermove", (event) => {
+  if (gameState === "running" && (event.pointerType === "touch" || event.buttons > 0)) {
+    pointerPosition(event);
+  }
+});
+
+window.addEventListener("beforeunload", () => renderer.destroy(), { once: true });
+
+updateHud();
+showScreen("ready");
+draw(0);
+requestAnimationFrame(frame);

@@ -7,8 +7,15 @@ export function createPlayer() {
     radius: 25,
     speed: 330,
     direction: 0,
+    targetX: GAME_WIDTH / 2,
     update(deltaTime) {
-      this.x += this.direction * this.speed * deltaTime;
+      if (this.direction !== 0) {
+        this.x += this.direction * this.speed * deltaTime;
+        this.targetX = this.x;
+      } else {
+        const distance = this.targetX - this.x;
+        this.x += Math.sign(distance) * Math.min(Math.abs(distance), this.speed * deltaTime);
+      }
       this.x = Math.max(34, Math.min(GAME_WIDTH - 34, this.x));
     },
     draw(context, time) {
