@@ -25,6 +25,7 @@ const renderer = createCanvas(canvasElement);
 const context = renderer.context;
 const player = createPlayer();
 const effects = [];
+const scorePopups = [];
 let world = createWorld();
 let gameState = "ready";
 let score = 0;
@@ -34,6 +35,7 @@ const pressedKeys = new Set();
 
 function updateHud() {
   scoreElement.textContent = String(score).padStart(4, "0");
+  scoreElement.setAttribute("aria-label", `${score} points`);
   livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(3 - lives)}`.trim();
   livesElement.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
 }
@@ -71,6 +73,7 @@ function showScreen(state) {
 function startGame() {
   world = createWorld();
   effects.length = 0;
+  scorePopups.length = 0;
   score = 0;
   lives = 3;
   player.x = GAME_WIDTH / 2;
@@ -102,6 +105,17 @@ function draw(time) {
   player.draw(context, time);
   drawBasket(context, player);
   drawCatchEffects(context, effects);
+  for (const popup of scorePopups) {
+    context.globalAlpha = Math.min(1, popup.life / 0.25);
+    context.fillStyle = "#fffdf2";
+    context.strokeStyle = "rgba(57, 91, 120, .55)";
+    context.lineWidth = 3;
+    context.font = "900 17px Nunito, sans-serif";
+    context.textAlign = "center";
+    context.strokeText(`+${popup.points}`, popup.x, popup.y);
+    context.fillText(`+${popup.points}`, popup.x, popup.y);
+  }
+  context.globalAlpha = 1;
 }
 
 function frame(time) {
@@ -112,6 +126,9 @@ function frame(time) {
     player.update(deltaTime);
     updateWorld(world, deltaTime);
     const result = resolveCollisions(world, player, effects);
+    for (const caught of result.catches) {
+      scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
+    }
     if (result.score > 0) {
       score += result.score;
       updateHud();
@@ -122,6 +139,12 @@ function frame(time) {
       if (lives === 0) showScreen("over");
     }
     updateCatchEffects(effects, deltaTime);
+    for (let index = scorePopups.length - 1; index >= 0; index -= 1) {
+      const popup = scorePopups[index];
+      popup.life -= deltaTime;
+      popup.y -= 28 * deltaTime;
+      if (popup.life <= 0) scorePopups.splice(index, 1);
+    }
   }
 
   draw(time);

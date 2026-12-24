@@ -15,6 +15,7 @@ export function resolveCollisions(world, player, effects) {
   const bounds = getBasketBounds(player);
   let score = 0;
   let damage = 0;
+  const catches = [];
 
   for (let index = world.items.length - 1; index >= 0; index -= 1) {
     const item = world.items[index];
@@ -24,11 +25,13 @@ export function resolveCollisions(world, player, effects) {
       damage += 1;
       createCatchEffect(effects, item.x, item.y, "#ff786e");
     } else {
-      score += POINTS[item.type];
+      const points = POINTS[item.type];
+      score += points;
+      catches.push({ x: item.x, y: item.y, points });
       createCatchEffect(effects, item.x, item.y, collectibleColor(item.type));
     }
     world.items.splice(index, 1);
   }
 
-  return { score, damage };
+  return { score, damage, catches };
 }
