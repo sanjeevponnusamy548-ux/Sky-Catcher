@@ -8,6 +8,7 @@ import { resolveCollisions } from "./collisions.js";
 import { drawLevelObstacles, LEVELS } from "./levels.js";
 import { activatePowerup, createPowerUpState, drawPowerup, drawShield, updatePowerups } from "./powerups.js";
 import { createAudio } from "./audio.js";
+import { advanceTimer, getNextLevel, isLevelComplete } from "./progression.js";
 
 const MAX_LIVES = 3;
 const canvasElement = document.querySelector("#game-canvas");
@@ -254,7 +255,7 @@ function frame(time) {
   previousFrame = time;
 
   if (gameState === "running") {
-    timeRemaining = Math.max(0, timeRemaining - deltaTime);
+    timeRemaining = advanceTimer(timeRemaining, deltaTime);
     updateHud();
     if (timeRemaining === 0) {
       showScreen("over", "time");
@@ -296,11 +297,7 @@ function frame(time) {
         updateHud();
         if (lives === 0) showScreen("over", "lives");
       }
-      const targetRequirements = LEVELS[levelNumber].targets;
-      const targetsComplete = targetRequirements
-        ? Object.entries(targetRequirements).every(([type, target]) => (targetScores[type] || 0) >= target)
-        : score >= LEVELS[levelNumber].targetScore;
-      if (gameState === "running" && timeRemaining > 0 && targetsComplete) {
+      if (gameState === "running" && timeRemaining > 0 && isLevelComplete(levelNumber, score, targetScores)) {
         audio.play("complete");
         showScreen("complete");
       }
@@ -325,8 +322,8 @@ playButton.addEventListener("click", () => {
   } else if (gameState === "paused" || gameState === "lesson") {
     showScreen("running");
     canvasElement.focus();
-  } else if (gameState === "complete" && levelNumber === 1) {
-    startLevel(2);
+  } else if (gameState === "complete" && getNextLevel(levelNumber)) {
+    startLevel(getNextLevel(levelNumber));
   } else startGame();
 });
 
@@ -373,7 +370,7 @@ window.addEventListener("keydown", (event) => {
   if (event.repeat && (isPauseKey || event.key === "Escape" || event.key === "Enter")) return;
   if (gameState === "ready" && event.key === "Enter") startGame();
   else if (gameState === "instructions" && event.key === "Enter") showScreen("ready");
-  else if (gameState === "complete" && event.key === "Enter" && levelNumber === 1) startLevel(2);
+  else if (gameState === "complete" && event.key === "Enter" && getNextLevel(levelNumber)) startLevel(getNextLevel(levelNumber));
   else if (gameState === "complete" && event.key === "Enter") startGame();
   else if (gameState === "over" && event.key === "Enter") startGame();
   else if ((isPauseKey || event.key === "Escape") && gameState === "running") showScreen("paused");

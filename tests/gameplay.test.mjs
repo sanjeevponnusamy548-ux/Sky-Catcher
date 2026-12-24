@@ -5,6 +5,7 @@ import { createPlayer } from "../src/player.js";
 import { updateWorld } from "../src/physics.js";
 import { activatePowerup, createPowerUpState, updatePowerups } from "../src/powerups.js";
 import { getObstacleX, LEVELS } from "../src/levels.js";
+import { advanceTimer, getNextLevel, isLevelComplete } from "../src/progression.js";
 
 function withRandom(values, run) {
   const original = Math.random;
@@ -92,4 +93,19 @@ test("player movement clamps inside the playfield", () => {
   player.direction = -1;
   player.update(3);
   assert.equal(player.x, 34);
+});
+
+test("countdown expires at zero without going negative", () => {
+  assert.equal(advanceTimer(12, 0.25), 11.75);
+  assert.equal(advanceTimer(0.1, 0.5), 0);
+  assert.throws(() => advanceTimer(-1, 0.2), RangeError);
+});
+
+test("levels require their own goals and level one unlocks level two", () => {
+  assert.equal(isLevelComplete(1, 149, {}), false);
+  assert.equal(isLevelComplete(1, 150, {}), true);
+  assert.equal(isLevelComplete(2, 60, { star: 60 }), false);
+  assert.equal(isLevelComplete(2, 60, { star: 60, gift: 75 }), true);
+  assert.equal(getNextLevel(1), 2);
+  assert.equal(getNextLevel(2), null);
 });
