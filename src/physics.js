@@ -14,7 +14,16 @@ function spawnItem(world, settings, difficulty) {
 
   if (allowHazards && Math.random() < config.hazardChance) {
     const type = HAZARD_TYPES[Math.floor(Math.random() * HAZARD_TYPES.length)];
-    world.items.push(createHazard(x, -24, type, speed));
+    const hazard = createHazard(x, -24, type, speed);
+    if (config.dynamicHazards) {
+      hazard.motion = {
+        originX: x,
+        amplitude: 24 + Math.random() * 32,
+        frequency: 1.4 + Math.random() * 0.8,
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+    world.items.push(hazard);
   } else {
     const type = COLLECTIBLE_TYPES[Math.floor(Math.random() * COLLECTIBLE_TYPES.length)];
     world.items.push(createCollectible(x, -24, type, speed));
@@ -35,9 +44,14 @@ export function updateWorld(world, deltaTime, { levelNumber = 1, allowHazards = 
   }
 
   for (const item of world.items) {
+    item.age = (item.age || 0) + deltaTime;
     item.speed += config.fallAcceleration * deltaTime;
     item.y += item.speed * deltaTime;
     item.rotation += (item.kind === "hazard" ? 0.75 : 0.35) * deltaTime;
+    if (item.motion) {
+      const movingX = item.motion.originX + Math.sin(item.age * item.motion.frequency + item.motion.phase) * item.motion.amplitude;
+      item.x = Math.max(item.radius, Math.min(GAME_WIDTH - item.radius, movingX));
+    }
   }
 
   for (let index = world.items.length - 1; index >= 0; index -= 1) {

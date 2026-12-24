@@ -15,13 +15,14 @@ const scoreElement = document.querySelector("#score");
 const timerElement = document.querySelector("#timer");
 const livesElement = document.querySelector("#lives");
 const levelStatusElement = document.querySelector("#level-status");
+const targetStatusElement = document.querySelector("#target-status");
 const heading = screen.querySelector("h1");
 const copy = screen.querySelector(".intro-copy");
 const hint = screen.querySelector(".hint");
 const eyebrow = screen.querySelector(".eyebrow");
 const icon = screen.querySelector(".intro-icon");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -38,6 +39,7 @@ let timeRemaining = 90;
 let lastTimerDisplay = -1;
 let levelNumber = 1;
 let tutorialStep = 1;
+let targetCounts = {};
 let previousFrame = 0;
 const pressedKeys = new Set();
 
@@ -57,6 +59,13 @@ function updateHud() {
   levelStatusElement.textContent = levelNumber === 1
     ? `Level 1 · Step ${tutorialStep}: ${tutorialStep === 1 ? "Catch treasures" : "Dodge hazards"}`
     : `Level 2 · ${LEVELS[2].name}`;
+  const targets = LEVELS[levelNumber].targets;
+  targetStatusElement.hidden = !targets;
+  if (targets) {
+    targetStatusElement.textContent = `Targets: ${Object.entries(targets)
+      .map(([type, count]) => `${type === "star" ? "Stars ✦" : "Gifts 🎁"} ${targetCounts[type] || 0}/${count}`)
+      .join("  ·  ")}`;
+  }
 }
 
 function showScreen(state, reason = "") {
@@ -108,6 +117,7 @@ function showScreen(state, reason = "") {
 function startLevel(number) {
   levelNumber = number;
   tutorialStep = number === 1 ? 1 : 2;
+  targetCounts = {};
   world = createWorld();
   timeRemaining = LEVELS[number].duration;
   lastTimerDisplay = -1;
@@ -177,6 +187,7 @@ function frame(time) {
       const result = resolveCollisions(world, player, effects);
       for (const caught of result.catches) {
         scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
+        targetCounts[caught.type] = (targetCounts[caught.type] || 0) + 1;
       }
       if (result.score > 0) {
         score += result.score;
@@ -192,7 +203,11 @@ function frame(time) {
         updateHud();
         if (lives === 0) showScreen("over", "lives");
       }
-      if (gameState === "running" && timeRemaining > 0 && score >= LEVELS[levelNumber].targetScore) {
+      const targetRequirements = LEVELS[levelNumber].targets;
+      const targetsComplete = targetRequirements
+        ? Object.entries(targetRequirements).every(([type, target]) => (targetCounts[type] || 0) >= target)
+        : score >= LEVELS[levelNumber].targetScore;
+      if (gameState === "running" && timeRemaining > 0 && targetsComplete) {
         showScreen("complete");
       }
       updateCatchEffects(effects, deltaTime);

@@ -27,7 +27,7 @@ export function resolveCollisions(world, player, effects) {
     } else {
       const points = POINTS[item.type];
       score += points;
-      catches.push({ x: item.x, y: item.y, points });
+      catches.push({ x: item.x, y: item.y, points, type: item.type });
       createCatchEffect(effects, item.x, item.y, collectibleColor(item.type));
     }
     world.items.splice(index, 1);
