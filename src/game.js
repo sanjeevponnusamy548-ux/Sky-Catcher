@@ -14,19 +14,22 @@ const canvasElement = document.querySelector("#game-canvas");
 const screen = document.querySelector("#screen");
 const playButton = document.querySelector("#play-button");
 const scoreElement = document.querySelector("#score");
+const levelNumberElement = document.querySelector("#level-number");
+const targetScoreElement = document.querySelector("#target-score");
 const timerElement = document.querySelector("#timer");
 const livesElement = document.querySelector("#lives");
 const levelStatusElement = document.querySelector("#level-status");
 const targetStatusElement = document.querySelector("#target-status");
 const powerStatusElement = document.querySelector("#power-status");
 const soundButton = document.querySelector("#sound-button");
+const pauseButton = document.querySelector("#pause-button");
 const heading = screen.querySelector("h1");
 const copy = screen.querySelector(".intro-copy");
 const hint = screen.querySelector(".hint");
 const eyebrow = screen.querySelector(".eyebrow");
 const icon = screen.querySelector(".intro-icon");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement || !soundButton) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !levelNumberElement || !targetScoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement || !soundButton || !pauseButton) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -63,6 +66,11 @@ async function unlockAudio() {
 function updateHud() {
   scoreElement.textContent = String(score).padStart(4, "0");
   scoreElement.setAttribute("aria-label", `${score} points`);
+  levelNumberElement.textContent = String(levelNumber);
+  const levelTargets = LEVELS[levelNumber].targets;
+  targetScoreElement.textContent = levelTargets
+    ? `${Object.values(levelTargets).reduce((total, target) => total + target, 0)}+`
+    : String(LEVELS[levelNumber].targetScore);
   const seconds = Math.ceil(timeRemaining);
   if (seconds !== lastTimerDisplay) {
     const minutes = Math.floor(seconds / 60);
@@ -92,6 +100,11 @@ function updateHud() {
 
 function showScreen(state, reason = "") {
   gameState = state;
+  const canPause = state === "running" || state === "paused";
+  pauseButton.disabled = !canPause;
+  pauseButton.textContent = state === "paused" ? "▶" : "Ⅱ";
+  pauseButton.setAttribute("aria-label", state === "paused" ? "Resume game" : "Pause game");
+  pauseButton.setAttribute("aria-pressed", String(state === "paused"));
   if (state === "paused") audio.pauseMusic();
   if (state === "running") audio.resumeMusic();
   const isPlaying = state === "running";
@@ -282,6 +295,14 @@ playButton.addEventListener("click", () => {
   } else if (gameState === "complete" && levelNumber === 1) {
     startLevel(2);
   } else startGame();
+});
+
+pauseButton.addEventListener("click", () => {
+  if (gameState === "running") showScreen("paused");
+  else if (gameState === "paused") {
+    showScreen("running");
+    canvasElement.focus();
+  }
 });
 
 soundButton.addEventListener("click", async () => {

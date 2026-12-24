@@ -68,6 +68,23 @@ body {
 .lives-card { min-width: 98px; }
 .lives-card strong { color: #ff7180; font-size: 14px; letter-spacing: 1px; }
 .timer-card strong { color: #3281cc; font-variant-numeric: tabular-nums; }
+.target-score-card strong { color: #5b86b5; font-size: 15px; }
+.level-card { min-width: 60px; }
+.level-card strong { color: #4386d2; }
+.pause-button {
+  min-width: 43px;
+  min-height: 43px;
+  align-self: center;
+  border: 1px solid rgba(100, 163, 205, .2);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(63, 135, 177, .08);
+  color: #4386d2;
+  cursor: pointer;
+  font: 900 17px "Nunito", sans-serif;
+}
+.pause-button:disabled { cursor: default; opacity: .48; }
+.pause-button:focus-visible { outline: 2px solid #ffc95e; outline-offset: 2px; }
 .level-status {
   margin: -4px 5px 10px;
   color: #6d98b2;
@@ -189,10 +206,14 @@ kbd { padding: 2px 5px; border: 1px solid #d5e5ee; border-radius: 5px; backgroun
   .topbar { min-height: 55px; padding-bottom: 10px; }
   .brand { font-size: 17px; }
   .brand-mark { font-size: 22px; }
-  .hud { gap: 6px; }
-  .hud-card { min-width: 70px; padding: 6px 8px; border-radius: 11px; }
-  .lives-card { min-width: 82px; }
-  .timer-card { min-width: 68px; }
+  .topbar { flex-wrap: wrap; }
+  .hud { width: 100%; justify-content: space-between; gap: 5px; }
+  .hud-card { min-width: 60px; padding: 6px 6px; border-radius: 11px; }
+  .level-card { min-width: 48px; }
+  .target-score-card { min-width: 58px; }
+  .lives-card { min-width: 75px; }
+  .timer-card { min-width: 62px; }
+  .pause-button { min-width: 38px; min-height: 38px; }
   .game-frame { border-width: 4px; border-radius: 20px; }
   .intro-card { padding: 20px 19px 17px; }
   .intro-icon { width: 50px; height: 50px; border-radius: 16px; font-size: 27px; }
@@ -200,11 +221,12 @@ kbd { padding: 2px 5px; border: 1px solid #d5e5ee; border-radius: 5px; backgroun
 }
 
 @media (max-width: 360px) {
-  .topbar { flex-wrap: wrap; }
-  .hud { width: 100%; justify-content: flex-end; }
-  .hud-card { min-width: 64px; }
-  .lives-card { min-width: 76px; }
-  .timer-card { min-width: 68px; }
+  .hud { gap: 3px; }
+  .hud-card { min-width: 0; flex: 1; padding: 5px 3px; }
+  .hud-label { font-size: 8px; letter-spacing: .7px; }
+  .hud-card strong { font-size: 14px; }
+  .lives-card strong { font-size: 11px; }
+  .pause-button { min-width: 32px; min-height: 35px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
