@@ -151,7 +151,7 @@ function pointerPosition(event) {
 
 function draw(time) {
   renderer.drawBackground(time);
-  drawLevelObstacles(context, levelNumber);
+  drawLevelObstacles(context, levelNumber, world.elapsed);
   for (const item of world.items) {
     if (item.kind === "hazard") drawHazard(context, item, time);
     else drawCollectible(context, item);

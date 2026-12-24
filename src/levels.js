@@ -30,17 +30,24 @@ export const LEVELS = {
     dynamicHazards: true,
     dynamicCollectibles: true,
     crosswind: 24,
-    obstacles: []
+    obstacles: [
+      { x: 138, y: 424, scale: 0.62, amplitude: 24, frequency: 0.42, phase: 0 },
+      { x: 350, y: 342, scale: 0.7, amplitude: 30, frequency: 0.36, phase: Math.PI }
+    ]
   }
 };
 
-export function drawLevelObstacles(context, levelNumber) {
+export function getObstacleX(obstacle, time) {
+  return obstacle.x + Math.sin(time * (obstacle.frequency || 0) + (obstacle.phase || 0)) * (obstacle.amplitude || 0);
+}
+
+export function drawLevelObstacles(context, levelNumber, time = 0) {
   const level = LEVELS[levelNumber];
   if (!level) return;
 
   for (const obstacle of level.obstacles) {
     context.save();
-    context.translate(obstacle.x, obstacle.y);
+    context.translate(getObstacleX(obstacle, time), obstacle.y);
     context.scale(obstacle.scale, obstacle.scale);
 
     context.fillStyle = "rgba(57, 111, 130, .2)";

@@ -1,7 +1,7 @@
 import { GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
 import { COLLECTIBLE_TYPES, createCollectible } from "./collectibles.js";
 import { HAZARD_TYPES, createHazard } from "./hazards.js";
-import { LEVELS } from "./levels.js";
+import { getObstacleX, LEVELS } from "./levels.js";
 
 export function createWorld() {
   return { items: [], elapsed: 0, spawnTimer: 0.55 };
@@ -18,8 +18,8 @@ function spawnItem(world, settings, difficulty) {
     if (config.dynamicHazards) {
       hazard.motion = {
         originX: x,
-        amplitude: 36 + Math.random() * 36,
-        frequency: 2 + Math.random() * 1.2,
+        amplitude: 28 + Math.random() * 14,
+        frequency: 1 + Math.random() * 0.35,
         phase: Math.random() * Math.PI * 2
       };
     }
@@ -60,6 +60,21 @@ export function updateWorld(world, deltaTime, { levelNumber = 1, allowHazards = 
     if (item.motion) {
       const movingX = item.motion.originX + Math.sin(item.age * item.motion.frequency + item.motion.phase) * item.motion.amplitude;
       item.x = Math.max(item.radius, Math.min(GAME_WIDTH - item.radius, movingX));
+    }
+
+    for (const obstacle of config.obstacles) {
+      const obstacleX = getObstacleX(obstacle, world.elapsed);
+      const overlapX = Math.abs(item.x - obstacleX) < 32 * obstacle.scale + item.radius;
+      const overlapY = item.y >= obstacle.y - 7 && item.y <= obstacle.y + 15 * obstacle.scale;
+      if (!overlapX || !overlapY) continue;
+
+      const direction = item.x < obstacleX ? -1 : 1;
+      item.x = Math.max(item.radius, Math.min(GAME_WIDTH - item.radius, obstacleX + direction * (40 * obstacle.scale + item.radius)));
+      item.y = obstacle.y + 18 * obstacle.scale + item.radius;
+      if (item.motion) {
+        item.motion.originX = item.x;
+        item.motion.phase = item.age * item.motion.frequency;
+      }
     }
   }
 
