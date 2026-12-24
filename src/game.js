@@ -43,6 +43,7 @@ let levelNumber = 1;
 let tutorialStep = 1;
 let targetScores = {};
 const powerUps = createPowerUpState();
+let hitFlash = 0;
 let previousFrame = 0;
 const pressedKeys = new Set();
 
@@ -127,6 +128,7 @@ function startLevel(number) {
   tutorialStep = number === 1 ? 1 : 2;
   targetScores = {};
   Object.assign(powerUps, createPowerUpState());
+  hitFlash = 0;
   world = createWorld();
   timeRemaining = LEVELS[number].duration;
   lastTimerDisplay = -1;
@@ -181,6 +183,10 @@ function draw(time) {
     context.fillText(`+${popup.points}`, popup.x, popup.y);
   }
   context.globalAlpha = 1;
+  if (hitFlash > 0) {
+    context.fillStyle = `rgba(255, 91, 98, ${Math.min(0.24, hitFlash * 0.85)})`;
+    context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+  }
 }
 
 function frame(time) {
@@ -221,6 +227,7 @@ function frame(time) {
       }
       if (result.damage > 0) {
         lives = Math.max(0, lives - result.damage);
+        hitFlash = 0.3;
         updateHud();
         if (lives === 0) showScreen("over", "lives");
       }
@@ -232,6 +239,7 @@ function frame(time) {
         showScreen("complete");
       }
       updateCatchEffects(effects, deltaTime);
+      hitFlash = Math.max(0, hitFlash - deltaTime);
       for (let index = scorePopups.length - 1; index >= 0; index -= 1) {
         const popup = scorePopups[index];
         popup.life -= deltaTime;

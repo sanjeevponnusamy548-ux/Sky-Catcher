@@ -26,10 +26,14 @@ function drawStar(context) {
   context.stroke();
 }
 
-export function drawCollectible(context, item) {
+export function drawCollectible(context, item, time = 0) {
   context.save();
   context.translate(item.x, item.y);
   context.rotate(item.rotation);
+  if (item.type === "star") {
+    const pulse = 0.9 + (Math.sin(time * 0.008 + item.x) + 1) * 0.07;
+    context.scale(pulse, pulse);
+  }
   context.lineWidth = 2;
   context.strokeStyle = "rgba(90, 81, 80, .16)";
 

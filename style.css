@@ -111,6 +111,8 @@ body {
   background: linear-gradient(180deg, rgba(28, 99, 158, .05), rgba(30, 94, 146, .24));
 }
 
+.screen:not(.is-hidden) { animation: screen-in .24s ease-out both; }
+
 .intro-card {
   width: min(100%, 360px);
   padding: 26px 26px 22px;
@@ -120,6 +122,11 @@ body {
   box-shadow: 0 20px 50px rgba(35, 91, 135, .18);
   text-align: center;
   backdrop-filter: blur(10px);
+}
+
+@keyframes screen-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .screen.is-hidden { display: none; }
