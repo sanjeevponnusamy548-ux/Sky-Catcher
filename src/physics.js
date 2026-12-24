@@ -18,15 +18,24 @@ function spawnItem(world, settings, difficulty) {
     if (config.dynamicHazards) {
       hazard.motion = {
         originX: x,
-        amplitude: 24 + Math.random() * 32,
-        frequency: 1.4 + Math.random() * 0.8,
+        amplitude: 36 + Math.random() * 36,
+        frequency: 2 + Math.random() * 1.2,
         phase: Math.random() * Math.PI * 2
       };
     }
     world.items.push(hazard);
   } else {
     const type = COLLECTIBLE_TYPES[Math.floor(Math.random() * COLLECTIBLE_TYPES.length)];
-    world.items.push(createCollectible(x, -24, type, speed));
+    const collectible = createCollectible(x, -24, type, speed);
+    if (config.dynamicCollectibles) {
+      collectible.motion = {
+        originX: x,
+        amplitude: 18 + Math.random() * 22,
+        frequency: 0.8 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+    world.items.push(collectible);
   }
 }
 

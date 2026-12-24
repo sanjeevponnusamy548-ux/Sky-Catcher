@@ -182,7 +182,10 @@ function frame(time) {
     if (timeRemaining === 0) {
       showScreen("over", "time");
     } else {
-      player.update(deltaTime);
+      const crosswind = LEVELS[levelNumber].crosswind
+        ? Math.sin(world.elapsed * 1.4) * LEVELS[levelNumber].crosswind
+        : 0;
+      player.update(deltaTime, crosswind);
       updateWorld(world, deltaTime, { levelNumber, allowHazards: tutorialStep > 1 });
       const result = resolveCollisions(world, player, effects);
       for (const caught of result.catches) {

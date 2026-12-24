@@ -8,7 +8,7 @@ export function createPlayer() {
     speed: 330,
     direction: 0,
     targetX: GAME_WIDTH / 2,
-    update(deltaTime) {
+    update(deltaTime, crosswind = 0) {
       if (this.direction !== 0) {
         this.x += this.direction * this.speed * deltaTime;
         this.targetX = this.x;
@@ -16,6 +16,7 @@ export function createPlayer() {
         const distance = this.targetX - this.x;
         this.x += Math.sign(distance) * Math.min(Math.abs(distance), this.speed * deltaTime);
       }
+      this.x += crosswind * deltaTime;
       this.x = Math.max(34, Math.min(GAME_WIDTH - 34, this.x));
     },
     draw(context, time) {

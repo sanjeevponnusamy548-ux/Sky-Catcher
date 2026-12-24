@@ -19,15 +19,17 @@ export const LEVELS = {
   2: {
     name: "Windy Heights",
     duration: 90,
-    baseSpeed: 118,
-    speedIncrease: 42,
-    speedVariation: 28,
-    fallAcceleration: 10,
-    spawnInterval: 0.78,
-    spawnIntervalReduction: 0.24,
-    hazardChance: 0.34,
+    baseSpeed: 138,
+    speedIncrease: 58,
+    speedVariation: 34,
+    fallAcceleration: 12,
+    spawnInterval: 0.62,
+    spawnIntervalReduction: 0.18,
+    hazardChance: 0.38,
     targets: { star: 3, gift: 3 },
     dynamicHazards: true,
+    dynamicCollectibles: true,
+    crosswind: 24,
     obstacles: []
   }
 };
