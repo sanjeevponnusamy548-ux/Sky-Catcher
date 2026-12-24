@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#65c8f2">
+    <meta name="description" content="Catch the goodies, dodge the baddies, and float to a new high score in Sky Catcher!">
+    <title>Sky Catcher</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Sky Catcher home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>Sky <strong>Catcher</strong></span>
+        </a>
+        <div class="hud" aria-label="Game score">
+          <div class="hud-card"><span class="hud-label">SCORE</span><strong id="score">0000</strong></div>
+          <div class="hud-card lives-card"><span class="hud-label">LIVES</span><strong id="lives" aria-label="3 lives">♥ ♥ ♥</strong></div>
+        </div>
+      </header>
+
+      <section class="game-frame" aria-label="Sky Catcher game">
+        <canvas id="game-canvas" aria-label="Catch falling treasures and avoid hazards"></canvas>
+        <div class="screen" id="screen">
+          <div class="intro-card">
+            <div class="intro-icon" aria-hidden="true">🧺</div>
+            <p class="eyebrow">A LITTLE SKY-HIGH FUN</p>
+            <h1>Sky <span>Catcher</span></h1>
+            <p class="intro-copy">Catch the goodies. Dodge the baddies.<br>How high can you fly?</p>
+            <button class="play-button" id="play-button" type="button">Let’s play <span aria-hidden="true">→</span></button>
+            <p class="hint">Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Made for sunny-day daydreams ☀️</span>
+        <span class="footer-tip">Catch treasures <b>·</b> Avoid bombs</span>
+      </footer>
+    </main>
+  </body>
+</html>
