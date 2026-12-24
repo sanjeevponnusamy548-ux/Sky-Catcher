@@ -52,6 +52,7 @@ let tutorialStep = 1;
 let targetScores = {};
 const powerUps = createPowerUpState();
 const audio = createAudio();
+const hudCache = new Map();
 let hitFlash = 0;
 let previousFrame = 0;
 const pressedKeys = new Set();
@@ -67,38 +68,55 @@ async function unlockAudio() {
 }
 
 function updateHud() {
-  scoreElement.textContent = String(score).padStart(4, "0");
-  scoreElement.setAttribute("aria-label", `${score} points`);
-  levelNumberElement.textContent = String(levelNumber);
+  setHudText("score", scoreElement, String(score).padStart(4, "0"));
+  setHudText("score-label", scoreElement, `${score} points`, "aria-label");
+  setHudText("level-number", levelNumberElement, String(levelNumber));
   const levelTargets = LEVELS[levelNumber].targets;
-  targetScoreElement.textContent = levelTargets
+  const goal = levelTargets
     ? `${Object.values(levelTargets).reduce((total, target) => total + target, 0)}+`
     : String(LEVELS[levelNumber].targetScore);
   const seconds = Math.ceil(timeRemaining);
   if (seconds !== lastTimerDisplay) {
     const minutes = Math.floor(seconds / 60);
     const remainder = seconds % 60;
-    timerElement.textContent = `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-    timerElement.setAttribute("aria-label", `${minutes} minutes ${remainder} seconds remaining`);
+    setHudText("timer", timerElement, `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`);
+    setHudText("timer-label", timerElement, `${minutes} minutes ${remainder} seconds remaining`, "aria-label");
     lastTimerDisplay = seconds;
   }
-  livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(MAX_LIVES - lives)}`.trim();
-  livesElement.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
-  levelStatusElement.textContent = levelNumber === 1
+  setHudText("lives", livesElement, `${"♥ ".repeat(lives)}${"♡ ".repeat(MAX_LIVES - lives)}`.trim());
+  setHudText("lives-label", livesElement, `${lives} ${lives === 1 ? "life" : "lives"} remaining`, "aria-label");
+  const levelDescription = levelNumber === 1
     ? `Level 1 · Step ${tutorialStep}: ${tutorialStep === 1 ? "Catch treasures" : "Dodge hazards"}`
     : `Level 2 · ${LEVELS[2].name}`;
+  setHudText("level-description", levelStatusElement, levelDescription);
   const targets = LEVELS[levelNumber].targets;
-  targetStatusElement.hidden = !targets;
+  setHudHidden("targets-hidden", targetStatusElement, !targets);
   if (targets) {
-    targetStatusElement.textContent = `Targets: ${Object.entries(targets)
+    const targetDescription = `Targets: ${Object.entries(targets)
       .map(([type, points]) => `${type === "star" ? "Stars ✦" : "Gifts 🎁"} ${targetScores[type] || 0}/${points} pts`)
       .join("  ·  ")}`;
+    setHudText("targets", targetStatusElement, targetDescription);
   }
   const activePowerups = Object.entries(powerUps)
     .filter(([, remaining]) => remaining > 0)
     .map(([type, remaining]) => `${type === "shield" ? "Shield" : type === "bonus" ? "Double points" : "Slow fall"} ${Math.ceil(remaining)}s`);
-  powerStatusElement.hidden = activePowerups.length === 0;
-  powerStatusElement.textContent = activePowerups.join("  ·  ");
+  const powerDescription = activePowerups.join("  ·  ");
+  setHudHidden("power-hidden", powerStatusElement, activePowerups.length === 0);
+  setHudText("powers", powerStatusElement, powerDescription);
+  setHudText("goal", targetScoreElement, goal);
+}
+
+function setHudText(key, element, value, attribute) {
+  if (hudCache.get(key) === value) return;
+  if (attribute) element.setAttribute(attribute, value);
+  else element.textContent = value;
+  hudCache.set(key, value);
+}
+
+function setHudHidden(key, element, hidden) {
+  if (hudCache.get(key) === hidden) return;
+  element.hidden = hidden;
+  hudCache.set(key, hidden);
 }
 
 function showScreen(state, reason = "") {
