@@ -2,6 +2,10 @@
 
 A colorful two-level arcade game built with HTML5 Canvas and vanilla JavaScript. Catch falling treasures, avoid bombs and meteors, and use temporary power-ups to clear both skies.
 
+## Play online
+
+After the GitHub Pages deployment workflow completes, play at [sanjeevponnusamy548-ux.github.io/Sky-Catcher](https://sanjeevponnusamy548-ux.github.io/Sky-Catcher/).
+
 ## Run the game
 
 Serve this folder with any static web server; ES modules may not load when the page is opened as a `file://` URL.
