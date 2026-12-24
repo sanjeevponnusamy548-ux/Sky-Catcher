@@ -4,6 +4,13 @@ export const LEVELS = {
     tutorialTarget: 50,
     targetScore: 150,
     duration: 90,
+    baseSpeed: 82,
+    speedIncrease: 28,
+    speedVariation: 18,
+    fallAcceleration: 5,
+    spawnInterval: 1.35,
+    spawnIntervalReduction: 0.35,
+    hazardChance: 0.18,
     obstacles: [
       { x: 104, y: 430, scale: 0.75 },
       { x: 376, y: 367, scale: 0.62 }

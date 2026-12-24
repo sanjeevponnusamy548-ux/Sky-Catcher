@@ -158,7 +158,7 @@ function frame(time) {
       showScreen("over", "time");
     } else {
       player.update(deltaTime);
-      updateWorld(world, deltaTime, { allowHazards: tutorialStep > 1 });
+      updateWorld(world, deltaTime, { levelNumber, allowHazards: tutorialStep > 1 });
       const result = resolveCollisions(world, player, effects);
       for (const caught of result.catches) {
         scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });

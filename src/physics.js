@@ -1,17 +1,18 @@
 import { GAME_WIDTH, GAME_HEIGHT } from "./canvas.js";
 import { COLLECTIBLE_TYPES, createCollectible } from "./collectibles.js";
 import { HAZARD_TYPES, createHazard } from "./hazards.js";
+import { LEVELS } from "./levels.js";
 
 export function createWorld() {
   return { items: [], elapsed: 0, spawnTimer: 0.55 };
 }
 
-function spawnItem(world, allowHazards) {
-  const difficulty = Math.min(1, world.elapsed / 90);
+function spawnItem(world, settings, difficulty) {
+  const { config, allowHazards } = settings;
   const x = 28 + Math.random() * (GAME_WIDTH - 56);
-  const speed = 105 + difficulty * 55 + Math.random() * 32;
+  const speed = config.baseSpeed + difficulty * config.speedIncrease + Math.random() * config.speedVariation;
 
-  if (allowHazards && Math.random() < 0.24) {
+  if (allowHazards && Math.random() < config.hazardChance) {
     const type = HAZARD_TYPES[Math.floor(Math.random() * HAZARD_TYPES.length)];
     world.items.push(createHazard(x, -24, type, speed));
   } else {
@@ -20,18 +21,21 @@ function spawnItem(world, allowHazards) {
   }
 }
 
-export function updateWorld(world, deltaTime, { allowHazards = true } = {}) {
+export function updateWorld(world, deltaTime, { levelNumber = 1, allowHazards = true } = {}) {
   world.elapsed += deltaTime;
-  const difficulty = Math.min(1, world.elapsed / 90);
+  const config = LEVELS[levelNumber];
+  if (!config) throw new RangeError(`Unknown Sky Catcher level: ${levelNumber}`);
+  const settings = { config, allowHazards };
+  const difficulty = Math.min(1, world.elapsed / config.duration);
   world.spawnTimer -= deltaTime;
 
   if (world.spawnTimer <= 0) {
-    spawnItem(world, allowHazards);
-    world.spawnTimer += 0.95 - difficulty * 0.3;
+    spawnItem(world, settings, difficulty);
+    world.spawnTimer += config.spawnInterval - difficulty * config.spawnIntervalReduction;
   }
 
   for (const item of world.items) {
-    item.speed += 18 * deltaTime;
+    item.speed += config.fallAcceleration * deltaTime;
     item.y += item.speed * deltaTime;
     item.rotation += (item.kind === "hazard" ? 0.75 : 0.35) * deltaTime;
   }
