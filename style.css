@@ -169,6 +169,16 @@ h1 span { color: var(--blue); }
 kbd { padding: 2px 5px; border: 1px solid #d5e5ee; border-radius: 5px; background: #f7fbfd; color: #58758b; font: 700 10px "DM Sans", sans-serif; }
 .footer { display: flex; justify-content: space-between; gap: 10px; padding: 14px 5px 0; color: #7a9ab0; font-size: 11px; }
 .footer-tip b { padding: 0 5px; color: #b7cfdd; }
+.sound-button {
+  padding: 4px 9px;
+  border: 1px solid rgba(100, 163, 205, .25);
+  border-radius: 9px;
+  background: rgba(255,255,255,.72);
+  color: #507b98;
+  cursor: pointer;
+  font: 700 10px "DM Sans", sans-serif;
+}
+.sound-button:focus-visible { outline: 2px solid #ffc95e; outline-offset: 2px; }
 
 @media (min-width: 700px) {
   #game-canvas { aspect-ratio: 3 / 4; }

@@ -7,6 +7,7 @@ import { createWorld, updateWorld } from "./physics.js";
 import { resolveCollisions } from "./collisions.js";
 import { drawLevelObstacles, LEVELS } from "./levels.js";
 import { activatePowerup, createPowerUpState, drawPowerup, drawShield, updatePowerups } from "./powerups.js";
+import { createAudio } from "./audio.js";
 
 const MAX_LIVES = 3;
 const canvasElement = document.querySelector("#game-canvas");
@@ -18,13 +19,14 @@ const livesElement = document.querySelector("#lives");
 const levelStatusElement = document.querySelector("#level-status");
 const targetStatusElement = document.querySelector("#target-status");
 const powerStatusElement = document.querySelector("#power-status");
+const soundButton = document.querySelector("#sound-button");
 const heading = screen.querySelector("h1");
 const copy = screen.querySelector(".intro-copy");
 const hint = screen.querySelector(".hint");
 const eyebrow = screen.querySelector(".eyebrow");
 const icon = screen.querySelector(".intro-icon");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement || !soundButton) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -43,9 +45,20 @@ let levelNumber = 1;
 let tutorialStep = 1;
 let targetScores = {};
 const powerUps = createPowerUpState();
+const audio = createAudio();
 let hitFlash = 0;
 let previousFrame = 0;
 const pressedKeys = new Set();
+
+async function unlockAudio() {
+  try {
+    await audio.unlock();
+  } catch (error) {
+    soundButton.textContent = "Sound unavailable";
+    soundButton.setAttribute("aria-pressed", "false");
+    console.error("Sky Catcher could not resume audio.", error);
+  }
+}
 
 function updateHud() {
   scoreElement.textContent = String(score).padStart(4, "0");
@@ -79,6 +92,8 @@ function updateHud() {
 
 function showScreen(state, reason = "") {
   gameState = state;
+  if (state === "paused") audio.pauseMusic();
+  if (state === "running") audio.resumeMusic();
   const isPlaying = state === "running";
   screen.classList.toggle("is-hidden", isPlaying);
   if (isPlaying) return;
@@ -146,6 +161,7 @@ function startLevel(number) {
 function startGame() {
   score = 0;
   lives = MAX_LIVES;
+  void unlockAudio();
   startLevel(1);
 }
 
@@ -210,7 +226,11 @@ function frame(time) {
         shieldActive: powerUps.shield > 0,
         bonusActive: powerUps.bonus > 0
       });
-      for (const type of result.powerups) activatePowerup(type, powerUps);
+      if (result.catches.length > 0) audio.play("catch");
+      for (const type of result.powerups) {
+        activatePowerup(type, powerUps);
+        audio.play(type === "bonus" ? "bonus" : "powerup");
+      }
       if (result.powerups.length > 0) updateHud();
       for (const caught of result.catches) {
         scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
@@ -228,6 +248,7 @@ function frame(time) {
       if (result.damage > 0) {
         lives = Math.max(0, lives - result.damage);
         hitFlash = 0.3;
+        audio.play("hit");
         updateHud();
         if (lives === 0) showScreen("over", "lives");
       }
@@ -236,6 +257,7 @@ function frame(time) {
         ? Object.entries(targetRequirements).every(([type, target]) => (targetScores[type] || 0) >= target)
         : score >= LEVELS[levelNumber].targetScore;
       if (gameState === "running" && timeRemaining > 0 && targetsComplete) {
+        audio.play("complete");
         showScreen("complete");
       }
       updateCatchEffects(effects, deltaTime);
@@ -260,6 +282,23 @@ playButton.addEventListener("click", () => {
   } else if (gameState === "complete" && levelNumber === 1) {
     startLevel(2);
   } else startGame();
+});
+
+soundButton.addEventListener("click", async () => {
+  if (!audio.available) {
+    soundButton.textContent = "Sound unavailable";
+    return;
+  }
+  try {
+    const muted = await audio.toggleMute();
+    soundButton.textContent = `Sound: ${muted ? "off" : "on"}`;
+    soundButton.setAttribute("aria-pressed", String(!muted));
+    if (!muted) void unlockAudio();
+  } catch (error) {
+    soundButton.textContent = "Sound unavailable";
+    soundButton.setAttribute("aria-pressed", "false");
+    console.error("Sky Catcher could not change audio settings.", error);
+  }
 });
 
 window.addEventListener("keydown", (event) => {
@@ -298,7 +337,10 @@ canvasElement.addEventListener("pointermove", (event) => {
   }
 });
 
-window.addEventListener("beforeunload", () => renderer.destroy(), { once: true });
+window.addEventListener("beforeunload", () => {
+  renderer.destroy();
+  audio.dispose();
+}, { once: true });
 
 updateHud();
 showScreen("ready");
