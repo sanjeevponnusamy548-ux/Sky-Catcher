@@ -68,6 +68,13 @@ body {
 .lives-card { min-width: 98px; }
 .lives-card strong { color: #ff7180; font-size: 14px; letter-spacing: 1px; }
 .timer-card strong { color: #3281cc; font-variant-numeric: tabular-nums; }
+.level-status {
+  margin: -4px 5px 10px;
+  color: #6d98b2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
 
 .game-frame {
   position: relative;

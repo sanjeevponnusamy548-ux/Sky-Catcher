@@ -5,6 +5,7 @@ import { drawCollectible } from "./collectibles.js";
 import { drawHazard } from "./hazards.js";
 import { createWorld, updateWorld } from "./physics.js";
 import { resolveCollisions } from "./collisions.js";
+import { drawLevelObstacles, LEVELS } from "./levels.js";
 
 const MAX_LIVES = 3;
 const canvasElement = document.querySelector("#game-canvas");
@@ -13,13 +14,14 @@ const playButton = document.querySelector("#play-button");
 const scoreElement = document.querySelector("#score");
 const timerElement = document.querySelector("#timer");
 const livesElement = document.querySelector("#lives");
+const levelStatusElement = document.querySelector("#level-status");
 const heading = screen.querySelector("h1");
 const copy = screen.querySelector(".intro-copy");
 const hint = screen.querySelector(".hint");
 const eyebrow = screen.querySelector(".eyebrow");
 const icon = screen.querySelector(".intro-icon");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !timerElement || !livesElement || !levelStatusElement) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -34,6 +36,8 @@ let score = 0;
 let lives = 3;
 let timeRemaining = 90;
 let lastTimerDisplay = -1;
+let levelNumber = 1;
+let tutorialStep = 1;
 let previousFrame = 0;
 const pressedKeys = new Set();
 
@@ -50,6 +54,7 @@ function updateHud() {
   }
   livesElement.textContent = `${"♥ ".repeat(lives)}${"♡ ".repeat(MAX_LIVES - lives)}`.trim();
   livesElement.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
+  levelStatusElement.textContent = `Level ${levelNumber} · Step ${tutorialStep}: ${tutorialStep === 1 ? "Catch treasures" : "Dodge hazards"}`;
 }
 
 function showScreen(state, reason = "") {
@@ -72,6 +77,13 @@ function showScreen(state, reason = "") {
     copy.textContent = "Your treasures are waiting right where you left them.";
     playButton.innerHTML = 'Keep playing <span aria-hidden="true">→</span>';
     hint.textContent = "Press Space to resume";
+  } else if (state === "lesson") {
+    icon.textContent = "☁️";
+    eyebrow.textContent = "LEVEL 1 · STEP 2";
+    heading.textContent = "Hazards ahead!";
+    copy.textContent = "Great catching! Bombs and meteors are joining the sky. Keep the treasures coming and steer clear of danger.";
+    playButton.innerHTML = 'Continue level <span aria-hidden="true">→</span>';
+    hint.textContent = "Your score carries on";
   } else {
     icon.textContent = "🌟";
     eyebrow.textContent = "WHAT A SKY-HIGH RUN";
@@ -90,6 +102,8 @@ function startGame() {
   lives = MAX_LIVES;
   timeRemaining = 90;
   lastTimerDisplay = -1;
+  levelNumber = 1;
+  tutorialStep = 1;
   player.x = GAME_WIDTH / 2;
   player.targetX = GAME_WIDTH / 2;
   player.direction = 0;
@@ -112,6 +126,7 @@ function pointerPosition(event) {
 
 function draw(time) {
   renderer.drawBackground(time);
+  drawLevelObstacles(context, levelNumber);
   for (const item of world.items) {
     if (item.kind === "hazard") drawHazard(context, item, time);
     else drawCollectible(context, item);
@@ -143,7 +158,7 @@ function frame(time) {
       showScreen("over", "time");
     } else {
       player.update(deltaTime);
-      updateWorld(world, deltaTime);
+      updateWorld(world, deltaTime, { allowHazards: tutorialStep > 1 });
       const result = resolveCollisions(world, player, effects);
       for (const caught of result.catches) {
         scorePopups.push({ ...caught, y: caught.y - 7, life: 0.8 });
@@ -151,6 +166,11 @@ function frame(time) {
       if (result.score > 0) {
         score += result.score;
         updateHud();
+        if (levelNumber === 1 && tutorialStep === 1 && score >= LEVELS[1].tutorialTarget) {
+          tutorialStep = 2;
+          updateHud();
+          showScreen("lesson");
+        }
       }
       if (result.damage > 0) {
         lives = Math.max(0, lives - result.damage);
@@ -172,7 +192,7 @@ function frame(time) {
 }
 
 playButton.addEventListener("click", () => {
-  if (gameState === "paused") {
+  if (gameState === "paused" || gameState === "lesson") {
     showScreen("running");
     canvasElement.focus();
   } else startGame();

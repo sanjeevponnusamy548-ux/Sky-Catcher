@@ -1,0 +1,43 @@
+export const LEVELS = {
+  1: {
+    name: "Cloud Meadow",
+    tutorialTarget: 50,
+    targetScore: 150,
+    duration: 90,
+    obstacles: [
+      { x: 104, y: 430, scale: 0.75 },
+      { x: 376, y: 367, scale: 0.62 }
+    ]
+  }
+};
+
+export function drawLevelObstacles(context, levelNumber) {
+  const level = LEVELS[levelNumber];
+  if (!level) return;
+
+  for (const obstacle of level.obstacles) {
+    context.save();
+    context.translate(obstacle.x, obstacle.y);
+    context.scale(obstacle.scale, obstacle.scale);
+
+    context.fillStyle = "rgba(57, 111, 130, .2)";
+    context.beginPath();
+    context.ellipse(0, 14, 43, 9, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#8195a3";
+    context.beginPath();
+    context.moveTo(-26, 4);
+    context.lineTo(-15, 20);
+    context.lineTo(13, 23);
+    context.lineTo(27, 6);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#fffdf1";
+    context.beginPath();
+    context.ellipse(-20, 1, 16, 11, 0, 0, Math.PI * 2);
+    context.ellipse(0, -4, 22, 16, 0, 0, Math.PI * 2);
+    context.ellipse(21, 2, 15, 10, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+}
