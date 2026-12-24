@@ -136,11 +136,13 @@ playButton.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (event) => {
-  if (["ArrowLeft", "ArrowRight", " ", "Enter"].includes(event.key)) event.preventDefault();
+  const isPauseKey = event.code === "Space";
+  if (["ArrowLeft", "ArrowRight", "Enter"].includes(event.key) || isPauseKey) event.preventDefault();
+  if (event.repeat && (isPauseKey || event.key === "Escape" || event.key === "Enter")) return;
   if (gameState === "ready" && event.key === "Enter") startGame();
   else if (gameState === "over" && event.key === "Enter") startGame();
-  else if ((event.key === " " || event.key === "Escape") && gameState === "running") showScreen("paused");
-  else if (event.key === " " && gameState === "paused") showScreen("running");
+  else if ((isPauseKey || event.key === "Escape") && gameState === "running") showScreen("paused");
+  else if (isPauseKey && gameState === "paused") showScreen("running");
 
   pressedKeys.add(event.key);
   setPlayerDirection();
