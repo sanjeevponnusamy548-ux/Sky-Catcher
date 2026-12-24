@@ -24,6 +24,7 @@ const targetStatusElement = document.querySelector("#target-status");
 const powerStatusElement = document.querySelector("#power-status");
 const soundButton = document.querySelector("#sound-button");
 const pauseButton = document.querySelector("#pause-button");
+const gameToast = document.querySelector("#game-toast");
 const heading = screen.querySelector("h1");
 const copy = screen.querySelector(".intro-copy");
 const hint = screen.querySelector(".hint");
@@ -33,7 +34,7 @@ const menuActions = screen.querySelector("#menu-actions");
 const instructionsButton = screen.querySelector("#instructions-button");
 const menuSoundButton = screen.querySelector("#menu-sound-button");
 
-if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !levelNumberElement || !targetScoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement || !soundButton || !pauseButton || !menuActions || !instructionsButton || !menuSoundButton) {
+if (!(canvasElement instanceof HTMLCanvasElement) || !playButton || !scoreElement || !levelNumberElement || !targetScoreElement || !timerElement || !livesElement || !levelStatusElement || !targetStatusElement || !powerStatusElement || !soundButton || !pauseButton || !gameToast || !menuActions || !instructionsButton || !menuSoundButton) {
   throw new Error("Sky Catcher could not find its required game elements.");
 }
 
@@ -56,6 +57,7 @@ const audio = createAudio();
 const hudCache = new Map();
 let hitFlash = 0;
 let previousFrame = 0;
+let toastTimeout = null;
 const pressedKeys = new Set();
 
 async function unlockAudio() {
@@ -122,6 +124,11 @@ function setHudHidden(key, element, hidden) {
 
 function showScreen(state, reason = "") {
   gameState = state;
+  if (state !== "running") {
+    gameToast.hidden = true;
+    if (toastTimeout !== null) window.clearTimeout(toastTimeout);
+    toastTimeout = null;
+  }
   const canPause = state === "running" || state === "paused";
   menuActions.hidden = state !== "ready";
   pauseButton.disabled = !canPause;
@@ -155,13 +162,6 @@ function showScreen(state, reason = "") {
     copy.textContent = "Your treasures are waiting right where you left them.";
     playButton.innerHTML = 'Keep playing <span aria-hidden="true">→</span>';
     hint.textContent = "Press Space to resume";
-  } else if (state === "lesson") {
-    icon.textContent = "☁️";
-    eyebrow.textContent = "LEVEL 1 · STEP 2";
-    heading.textContent = "Hazards ahead!";
-    copy.textContent = "Great catching! Bombs and meteors are joining the sky. Keep the treasures coming and steer clear of danger.";
-    playButton.innerHTML = 'Continue level <span aria-hidden="true">→</span>';
-    hint.textContent = "Your score carries on";
   } else if (state === "complete") {
     icon.textContent = "🏆";
     eyebrow.textContent = levelNumber === 2 ? "FINAL VICTORY" : "LEVEL 1 COMPLETE";
@@ -183,6 +183,16 @@ function showScreen(state, reason = "") {
   }
 }
 
+function showToast(message) {
+  gameToast.textContent = message;
+  gameToast.hidden = false;
+  if (toastTimeout !== null) window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => {
+    gameToast.hidden = true;
+    toastTimeout = null;
+  }, 3200);
+}
+
 function startLevel(number) {
   levelNumber = number;
   tutorialStep = number === 1 ? 1 : 2;
@@ -194,6 +204,9 @@ function startLevel(number) {
   lastTimerDisplay = -1;
   effects.length = 0;
   scorePopups.length = 0;
+  gameToast.hidden = true;
+  if (toastTimeout !== null) window.clearTimeout(toastTimeout);
+  toastTimeout = null;
   player.x = GAME_WIDTH / 2;
   player.targetX = GAME_WIDTH / 2;
   player.direction = 0;
@@ -287,7 +300,7 @@ function frame(time) {
         if (levelNumber === 1 && tutorialStep === 1 && score >= LEVELS[1].tutorialTarget) {
           tutorialStep = 2;
           updateHud();
-          showScreen("lesson");
+          showToast("Step 2: Dodge the bombs and meteors!");
         }
       }
       if (result.damage > 0) {
@@ -319,7 +332,7 @@ function frame(time) {
 playButton.addEventListener("click", () => {
   if (gameState === "instructions") {
     showScreen("ready");
-  } else if (gameState === "paused" || gameState === "lesson") {
+  } else if (gameState === "paused") {
     showScreen("running");
     canvasElement.focus();
   } else if (gameState === "complete" && getNextLevel(levelNumber)) {

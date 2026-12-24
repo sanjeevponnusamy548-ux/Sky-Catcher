@@ -129,6 +129,27 @@ body {
 }
 
 .screen:not(.is-hidden) { animation: screen-in .24s ease-out both; }
+.menu-actions[hidden] { display: none; }
+.game-toast {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 15px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 13px;
+  background: rgba(255,255,255,.93);
+  box-shadow: 0 7px 20px rgba(35,91,135,.16);
+  color: #315d7e;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+.game-toast[hidden] { display: none; }
 
 .intro-card {
   width: min(100%, 360px);
